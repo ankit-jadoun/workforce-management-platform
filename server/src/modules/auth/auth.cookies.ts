@@ -7,7 +7,7 @@ export const REFRESH_COOKIE = 'wm_refresh';
 const accessOptions = {
   httpOnly: true,
   secure: env.NODE_ENV === 'production',
-  sameSite: 'strict' as const,
+  sameSite: (env.NODE_ENV === 'production' ? 'none' : 'strict') as 'none' | 'strict',
   path: '/api',
 };
 
