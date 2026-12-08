@@ -1,0 +1,49 @@
+.workspace-page { min-height: 100vh; background: var(--canvas); }
+.workspace-nav { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(18px, 5vw, 68px); border-bottom: 1px solid var(--line); background: white; }
+.workspace-user { display: flex; align-items: center; gap: 18px; color: var(--ink-soft); font-size: 12px; }
+.signout-button, .row-action, .workspace-overview-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-soft); background: white; font-size: 11px; cursor: pointer; text-decoration: none; }
+.workspace-content { width: min(100%, 1040px); margin: 0 auto; padding: clamp(30px, 6vw, 62px) clamp(16px, 4vw, 30px) 60px; }
+.workspace-intro { margin-bottom: 25px; }
+.workspace-intro h1 { margin: 15px 0 7px; font-size: clamp(30px, 5vw, 46px); line-height: 1.05; letter-spacing: -.06em; font-weight: 560; }
+.workspace-intro p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+.identity-card, .workspace-panel { margin-bottom: 18px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: 0 10px 32px rgb(32 36 58 / 4%); }
+.identity-card { display: flex; align-items: center; gap: 15px; }
+.identity-icon, .account-avatar { width: 42px; height: 42px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 14px; color: var(--primary); background: #efeeff; }
+.identity-card h2 { margin: 5px 0 3px; font-size: 16px; letter-spacing: -.03em; }
+.identity-card p { margin: 0; color: var(--ink-soft); font-size: 12px; }
+.role-pill, .current-session { display: inline-flex; align-items: center; min-height: 25px; padding: 0 9px; border-radius: 999px; color: #4f4bc8; background: #efeeff; font-size: 10px; font-weight: 620; white-space: nowrap; }
+.identity-card .role-pill { margin-left: auto; }
+.workspace-panel { padding: clamp(18px, 3vw, 28px); }
+.panel-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.panel-heading h2 { margin: 7px 0 0; font-size: 20px; letter-spacing: -.045em; font-weight: 570; }
+.access-form { display: grid; grid-template-columns: 1fr 1.2fr 1fr auto; align-items: end; gap: 12px; margin-bottom: 18px; }
+.access-form .auth-submit { min-height: 45px; white-space: nowrap; }
+.account-list, .session-list { border-top: 1px solid var(--line); }
+.account-row, .session-row { display: flex; align-items: center; gap: 12px; min-height: 67px; border-bottom: 1px solid var(--line); }
+.account-avatar { width: 34px; height: 34px; border-radius: 50%; color: #4b755e; background: var(--mint); font-size: 12px; font-weight: 700; }
+.account-info, .session-row > div { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.account-info strong, .session-row strong { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.account-info span, .session-row span { overflow: hidden; color: var(--ink-faint); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.row-action:disabled { opacity: .45; cursor: not-allowed; }
+.list-empty { padding: 16px 0; color: var(--ink-faint); font-size: 12px; }
+.security-panel .auth-form { max-width: 460px; }
+.session-list { margin-top: 24px; }
+.session-list h3 { margin: 17px 0 5px; font-size: 14px; }
+.session-row { justify-content: space-between; }
+.current-session { color: #267250; background: #e9f8ef; }
+@media (max-width: 760px) {
+  .access-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .access-form .auth-submit { grid-column: 1 / -1; }
+  .account-row { flex-wrap: wrap; padding: 12px 0; }
+  .account-info { width: calc(100% - 58px); flex: 1 1 calc(100% - 58px); }
+  .account-row .role-pill { margin-left: 46px; }
+  .workspace-user > span { display: none; }
+}
+@media (max-width: 390px) {
+  .workspace-overview-link { width: 36px; padding: 0; overflow: hidden; font-size: 0; }
+  .workspace-overview-link svg { flex: 0 0 auto; }
+  .signout-button { padding: 0 8px; }
+  .access-form { grid-template-columns: 1fr; }
+  .access-form .auth-submit { grid-column: auto; }
+  .role-pill { font-size: 9px; }
+}

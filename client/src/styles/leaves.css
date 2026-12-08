@@ -1,0 +1,70 @@
+.leave-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+.leave-page-heading h1 { margin: 9px 0 5px; color: var(--ink); font-size: clamp(27px, 3.3vw, 36px); line-height: 1.1; letter-spacing: -.055em; font-weight: 590; }
+.leave-page-heading p { margin: 0; color: var(--ink-soft); font-size: 11px; }
+.leave-month-picker { min-height: 39px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-soft); background: white; font-size: 9px; }
+.leave-month-picker input { width: 120px; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 10px; }
+.leave-main-grid { display: grid; grid-template-columns: minmax(250px, .78fr) minmax(0, 1.22fr); align-items: start; gap: 13px; margin-bottom: 13px; }
+.leave-form, .leave-panel { min-width: 0; margin-bottom: 13px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: white; box-shadow: 0 8px 28px rgb(32 36 58 / 3%); }
+.leave-form { display: grid; gap: 11px; background: linear-gradient(145deg, #fff 55%, #f7f6ff); }
+.leave-form header h2, .leave-panel-heading h2 { margin: 5px 0 0; color: var(--ink); font-size: 15px; font-weight: 600; letter-spacing: -.035em; }
+.leave-form header p { margin: 6px 0 0; color: var(--ink-faint); font-size: 9px; }
+.leave-kicker { color: var(--ink-faint); font-size: 8px; font-weight: 700; letter-spacing: .08em; }
+.leave-form label, .leave-balance-editor label { display: grid; gap: 6px; min-width: 0; color: var(--ink-soft); font-size: 9px; font-weight: 570; }
+.leave-form input, .leave-form select, .leave-form textarea, .leave-review-card textarea, .leave-balance-editor input, .leave-balance-editor select { width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; outline: 0; color: var(--ink); background: white; font: inherit; font-size: 10px; }
+.leave-form textarea, .leave-review-card textarea { resize: vertical; }
+.leave-form input:focus, .leave-form select:focus, .leave-form textarea:focus, .leave-review-card textarea:focus, .leave-balance-editor input:focus, .leave-balance-editor select:focus { border-color: #a9a7ed; box-shadow: 0 0 0 3px rgb(94 92 230 / 10%); }
+.leave-date-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.leave-form-note { margin: -3px 0 0; color: var(--ink-faint); font-size: 8px; line-height: 1.5; }
+.leave-primary-button, .leave-review-actions button, .leave-balance-editor > button { min-height: 35px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--primary); border-radius: 9px; color: white; background: var(--primary); font: inherit; font-size: 9px; font-weight: 600; cursor: pointer; }
+.leave-primary-button { justify-self: start; }
+.leave-primary-button:disabled, .leave-review-actions button:disabled, .leave-balance-editor > button:disabled { opacity: .55; cursor: not-allowed; }
+.leave-panel { margin-bottom: 13px; }
+.leave-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.leave-year-chip, .leave-count-chip { padding: 5px 9px; border-radius: 999px; color: var(--primary-deep); background: #f1f0ff; font-size: 8px; font-weight: 600; white-space: nowrap; }
+.leave-panel-intro { margin: -4px 0 10px; color: var(--ink-faint); font-size: 8px; line-height: 1.5; }
+.leave-balance-list { display: grid; }
+.leave-balance-row { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(0, 2fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #f0f0f5; }
+.leave-balance-row.own { margin-inline: -7px; padding-inline: 7px; border-radius: 9px; background: linear-gradient(90deg, #f6f5ff, white); }
+.leave-balance-person { min-width: 0; display: grid; gap: 4px; }
+.leave-balance-person strong { overflow: hidden; color: var(--ink); font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.leave-balance-person span { overflow: hidden; color: var(--ink-faint); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.leave-balance-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.leave-balance-type { min-width: 0; display: grid; gap: 3px; padding: 7px 6px; border-radius: 8px; background: #fafafe; }
+.leave-balance-type span, .leave-balance-type small { overflow: hidden; color: var(--ink-faint); font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.leave-balance-type strong { color: var(--ink); font-size: 9px; font-weight: 620; }
+.leave-balance-actions { min-width: 93px; display: flex; justify-content: flex-end; }
+.leave-quiet-button { min-height: 29px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink-soft); background: white; font: inherit; font-size: 8px; cursor: pointer; white-space: nowrap; }
+.leave-quiet-button:disabled { opacity: .55; cursor: not-allowed; }
+.leave-balance-editor { width: 230px; display: grid; grid-template-columns: 1fr 65px auto auto; align-items: end; gap: 5px; }
+.leave-balance-editor label { font-size: 7px; }
+.leave-balance-editor input, .leave-balance-editor select { min-height: 31px; padding: 0 5px; font-size: 8px; }
+.leave-balance-editor > button { min-height: 31px; padding: 0 7px; font-size: 8px; }
+.leave-icon-button { width: 29px; min-height: 29px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--ink-soft); background: white; cursor: pointer; }
+.leave-balance-editor .auth-alert { grid-column: 1 / -1; }
+.leave-request-list, .leave-review-list { display: grid; }
+.leave-request-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid #f0f0f5; }
+.leave-request-main { min-width: 0; display: grid; gap: 5px; }
+.leave-request-title { display: flex; align-items: center; gap: 7px; }
+.leave-request-title strong, .leave-review-person strong { color: var(--ink); font-size: 9px; font-weight: 620; }
+.leave-status { padding: 4px 7px; border-radius: 999px; color: #95652d; background: #fff5de; font-size: 7px; font-weight: 600; }
+.leave-status.status-approved { color: #33754f; background: #e9f8ef; }.leave-status.status-rejected, .leave-status.status-cancelled { color: #9b5d51; background: #fff0ec; }
+.leave-request-card p, .leave-request-reason, .leave-review-note, .leave-request-employee { margin: 0; color: var(--ink-soft); font-size: 8px; overflow-wrap: anywhere; }
+.leave-review-note, .leave-request-employee { color: var(--ink-faint); }
+.leave-request-card .leave-quiet-button { flex: none; }
+.leave-review-card { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid #f0f0f5; }
+.leave-review-person { display: grid; gap: 3px; }.leave-review-person span, .leave-review-person small, .leave-review-card p { margin: 0; color: var(--ink-soft); font-size: 8px; }
+.leave-review-person small { color: var(--ink-faint); }.leave-review-card textarea { min-height: 48px; }
+.leave-review-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.leave-review-actions button { min-height: 30px; }.leave-review-actions button.decline { border-color: #f0d3cd; color: #9b5d51; background: #fff7f5; }
+.leave-inline-error { margin: 8px 0 0; color: #a34744; font-size: 8px; }
+.leave-empty, .leave-calendar-empty { margin: 0; padding: 16px 4px; color: var(--ink-faint); font-size: 9px; text-align: center; }
+.leave-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+.leave-calendar-weekday { padding: 8px 4px; color: var(--ink-faint); background: #fafafe; font-size: 8px; font-weight: 600; text-align: center; }
+.leave-calendar-day { min-width: 0; min-height: 68px; display: grid; align-content: start; gap: 3px; padding: 5px; border-top: 1px solid #f0f0f5; border-right: 1px solid #f0f0f5; }
+.leave-calendar-day:nth-child(7n) { border-right: 0; }.leave-calendar-day.blank { background: #fbfbfd; }
+.leave-calendar-number { color: var(--ink-soft); font-size: 8px; font-weight: 600; }
+.leave-calendar-event { overflow: hidden; padding: 3px 4px; border-radius: 5px; color: #4d4acb; background: #f1f0ff; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.leave-calendar-day small { color: var(--ink-faint); font-size: 7px; }
+.leave-success { margin: 0 0 12px; color: #33754f; font-size: 9px; }
+@media (max-width: 1000px) { .leave-main-grid { grid-template-columns: 1fr; }.leave-balance-row { grid-template-columns: minmax(95px, .6fr) minmax(0, 2fr); }.leave-balance-actions { grid-column: 1 / -1; justify-content: flex-start; } }
+@media (max-width: 680px) { .leave-page-heading { align-items: flex-start; flex-direction: column; }.leave-month-picker { width: 100%; }.leave-month-picker input { margin-left: auto; }.leave-form, .leave-panel { padding: 14px; }.leave-balance-row { grid-template-columns: 1fr; gap: 8px; }.leave-balance-actions { grid-column: auto; }.leave-balance-editor { width: min(100%, 290px); grid-template-columns: 1fr 60px auto auto; }.leave-calendar-day { min-height: 48px; padding: 4px 2px; }.leave-calendar-event { padding: 2px; font-size: 6px; }.leave-calendar-weekday { padding-inline: 1px; font-size: 7px; }.leave-request-card { flex-wrap: wrap; }.leave-request-card .leave-quiet-button { margin-left: auto; } }
