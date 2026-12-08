@@ -22,6 +22,8 @@ import { reportsRouter } from './modules/reports/reports.routes.js';
 
 export const app = express();
 
+app.set('trust proxy', 1);
+
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
