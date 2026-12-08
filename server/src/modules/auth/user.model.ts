@@ -17,6 +17,10 @@ const userSchema = new Schema({
   verificationExpiresAt: { type: Date, select: false },
   passwordResetTokenHash: { type: String, select: false },
   passwordResetExpiresAt: { type: Date, select: false },
+  passwordChangeCodeHash: { type: String, select: false },
+  passwordChangeCodeExpiresAt: { type: Date, select: false },
+  passwordChangeCodeAttempts: { type: Number, default: 0, select: false },
+  passwordChangeCodeSentAt: { type: Date, select: false },
 }, { timestamps: true });
 
 export type UserRecord = InferSchemaType<typeof userSchema>;

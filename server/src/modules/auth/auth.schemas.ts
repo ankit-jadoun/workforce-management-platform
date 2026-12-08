@@ -21,8 +21,10 @@ export const acceptInvitationSchema = z.object({ token: z.string().min(40).max(2
 export const tokenSchema = z.object({ token: z.string().min(40).max(200) });
 export const emailSchema = z.object({ email });
 export const resetPasswordSchema = z.object({ token: z.string().min(40).max(200), password });
+export const passwordChangeCodeRequestSchema = z.object({ currentPassword: passwordInput });
 export const changePasswordSchema = z.object({
   currentPassword: passwordInput,
   password,
+  code: z.string().regex(/^\d{6}$/),
 });
 export const statusSchema = z.object({ isActive: z.boolean() });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { authRequest } from '@/services/auth-api';
 import { useAuth } from './auth-provider';
@@ -12,9 +12,12 @@ type Session = { id: string; device: string; lastUsedAt: string; expiresAt: stri
 export function SecurityPanel() {
   const { logout } = useAuth();
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   const loadSessions = useCallback(async () => {
     try {
@@ -35,23 +38,51 @@ export function SecurityPanel() {
     return () => { current = false; };
   }, []);
 
+  async function sendVerificationCode(currentPassword: string) {
+    if (!currentPassword) { setError('Enter your current password first.'); return; }
+    setError(''); setMessage(''); setPasswordBusy(true);
+    try {
+      const result = await authRequest<{ message: string }>('/auth/password/change-code', {
+        method: 'POST', body: { currentPassword },
+      });
+      setCodeSent(true);
+      setMessage(result.message + ' The code expires in 10 minutes.');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Could not send a verification code.');
+    } finally { setPasswordBusy(false); }
+  }
   async function changePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(''); setMessage('');
     const values = new FormData(event.currentTarget);
-    const password = String(values.get('password'));
+    const currentPassword = String(values.get('currentPassword') ?? '');
+    const password = String(values.get('password') ?? '');
     if (password !== values.get('confirmPassword')) { setError('Those passwords do not match.'); return; }
+    if (!codeSent) {
+      await sendVerificationCode(currentPassword);
+      return;
+    }
+    const code = String(values.get('verificationCode') ?? '').trim();
+    if (!/^\d{6}$/.test(code)) { setError('Enter the 6-digit code from your email.'); return; }
+
+    setPasswordBusy(true);
     try {
       await authRequest('/auth/password', {
-        method: 'PATCH', body: { currentPassword: values.get('currentPassword'), password },
+        method: 'PATCH', body: { currentPassword, password, code },
       });
       setMessage('Password changed. Sign in again with your new password.');
       await logout();
       router.replace('/login');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not change your password.');
-    }
+    } finally { setPasswordBusy(false); }
   }
 
+  async function resendVerificationCode() {
+    const form = formRef.current;
+    if (!form) return;
+    const values = new FormData(form);
+    await sendVerificationCode(String(values.get('currentPassword') ?? ''));
+  }
   async function revoke(id: string) {
     try {
       await authRequest(`/auth/sessions/${id}`, { method: 'DELETE' });
@@ -64,11 +95,15 @@ export function SecurityPanel() {
   return (
     <section className="workspace-panel security-panel" aria-labelledby="security-title">
       <div className="panel-heading"><div><span className="panel-kicker">ACCOUNT SECURITY</span><h2 id="security-title">Password and sessions</h2></div></div>
-      <form className="auth-form" onSubmit={changePassword}>
+      <form ref={formRef} className="auth-form" onSubmit={changePassword}>
         <AuthField label="Current password" name="currentPassword" type="password" autoComplete="current-password" />
         <AuthField label="New password · at least 12 characters" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} />
         <AuthField label="Confirm new password" name="confirmPassword" type="password" autoComplete="new-password" minLength={12} maxLength={72} />
-        <button className="auth-secondary" type="submit">Change password</button>
+        {codeSent && <AuthField label="Email verification code · 6 digits" name="verificationCode" autoComplete="one-time-code" inputMode="numeric" minLength={6} maxLength={6} />}
+        <button className="auth-secondary" type="submit" disabled={passwordBusy}>
+          {passwordBusy ? (codeSent ? 'Changing password…' : 'Sending code…') : (codeSent ? 'Verify code and change password' : 'Send verification code')}
+        </button>
+        {codeSent && <button className="auth-secondary" type="button" onClick={() => void resendVerificationCode()} disabled={passwordBusy}>Send a new code</button>}
       </form>
       {error && <AuthAlert kind="error">{error}</AuthAlert>}
       {message && <AuthAlert kind="success">{message}</AuthAlert>}
