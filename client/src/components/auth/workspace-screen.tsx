@@ -28,7 +28,7 @@ export function WorkspaceScreen() {
     <main className="workspace-page">
       <header className="workspace-nav"><BrandMark /><div className="workspace-user"><span>{user.fullName}</span><Link className="workspace-overview-link" href="/dashboard"><LayoutDashboard size={15} /> Overview</Link><button className="signout-button" onClick={() => void signOut()}><LogOut size={16} /> Sign out</button></div></header>
       <div className="workspace-content">
-        <div className="workspace-intro"><div className="eyebrow"><ShieldCheck size={14} /> ACCESS CONFIRMED</div><h1>Your workspace is ready.</h1><p>Your account is verified and your role permissions are active.</p></div>
+        <div className="workspace-intro"><div className="eyebrow"><ShieldCheck size={14} /> WORKSPACE ACCESS</div><h1>Your workspace is ready.</h1><p>Your account is active and your role permissions are ready.</p></div>
         <section className="identity-card"><span className="identity-icon"><UsersRound size={21} /></span><div><span className="panel-kicker">SIGNED IN AS</span><h2>{user.fullName}</h2><p>{user.email}</p></div><span className="role-pill">{roleNames[user.role]}</span></section>
         {['super_admin', 'hr_manager'].includes(user.role) && <AccessPanel actor={user} />}
         <SecurityPanel />

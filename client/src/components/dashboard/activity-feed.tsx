@@ -1,15 +1,17 @@
-import { ArrowDownLeft, ArrowUpRight, Check, CircleUserRound, MailPlus, ShieldCheck, UserRoundPlus, UserRoundPen, Archive } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Check, CircleUserRound, KeyRound, MailPlus, UserRoundPlus, UserRoundPen, Archive } from 'lucide-react';
 
 type Activity = { id: string; type: string; actorName: string; subjectName: string | null; createdAt: string };
 const icons = {
   signed_in: ArrowUpRight, invited: MailPlus, invitation_accepted: ArrowDownLeft,
-  email_verified: ShieldCheck, account_activated: Check, account_deactivated: CircleUserRound,
+  invitation_revoked: CircleUserRound, password_reset_link_created: KeyRound, password_reset: KeyRound,
+  account_activated: Check, account_deactivated: CircleUserRound,
   employee_created: UserRoundPlus, employee_updated: UserRoundPen, employee_archived: Archive,
   employee_status_changed: Check,
 };
 const labels: Record<string, string> = {
   signed_in: 'Signed in', invited: 'Invitation sent', invitation_accepted: 'Invitation accepted',
-  email_verified: 'Email verified', account_activated: 'Account activated', account_deactivated: 'Account deactivated',
+  invitation_revoked: 'Invitation revoked', password_reset_link_created: 'Password reset link created',
+  password_reset: 'Password reset', account_activated: 'Account activated', account_deactivated: 'Account deactivated',
   employee_created: 'Employee added', employee_updated: 'Employee profile updated', employee_archived: 'Employee archived',
   employee_status_changed: 'Employment status changed',
 };

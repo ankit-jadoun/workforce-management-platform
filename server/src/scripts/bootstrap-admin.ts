@@ -20,7 +20,7 @@ async function bootstrapAdmin(): Promise<void> {
     passwordHash: await bcrypt.hash(BOOTSTRAP_ADMIN_PASSWORD, 12),
     role: 'super_admin',
     isActive: true,
-    emailVerifiedAt: new Date(),
+    invitationStatus: 'accepted',
   });
   console.info(`Bootstrap super admin created for ${BOOTSTRAP_ADMIN_EMAIL}. Remove bootstrap values from server/.env.`);
 }

@@ -5,7 +5,7 @@ export async function nextEmployeeId(date = new Date()): Promise<string> {
   const sequence = await EmployeeSequence.findOneAndUpdate(
     { key: `employee-${year}` },
     { $inc: { value: 1 } },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
+    { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true },
   );
   return `EMP-${year}-${String(sequence.value).padStart(4, '0')}`;
 }

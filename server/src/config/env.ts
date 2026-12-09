@@ -86,10 +86,6 @@ const envSchema = z
     JWT_ACCESS_SECRET: z.string().min(32),
     JWT_REFRESH_SECRET: z.string().min(32),
 
-    // Resend email configuration
-    RESEND_API_KEY: optionalSecret,
-    EMAIL_FROM: optionalEmail,
-
     BOOTSTRAP_ADMIN_EMAIL: optionalEmail,
     BOOTSTRAP_ADMIN_NAME: optionalName,
     BOOTSTRAP_ADMIN_PASSWORD: optionalBootstrapPassword,
@@ -105,16 +101,6 @@ const envSchema = z
       context.addIssue({
         code: "custom",
         message: "Configure all bootstrap admin values together.",
-      });
-    }
-
-    if (
-      values.NODE_ENV === "production" &&
-      (!values.RESEND_API_KEY || !values.EMAIL_FROM)
-    ) {
-      context.addIssue({
-        code: "custom",
-        message: "Production requires RESEND_API_KEY and EMAIL_FROM.",
       });
     }
 

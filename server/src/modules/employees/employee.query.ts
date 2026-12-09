@@ -34,8 +34,9 @@ export async function buildEmployeeFilter(actor: AuthContext, query: EmployeeLis
 
 async function accountStatuses(records: EmployeeSource[]) {
   const ids = records.map((item) => item.userId).filter((id): id is Types.ObjectId => Boolean(id));
-  const accounts = await User.find({ _id: { $in: ids } }).select('isActive emailVerifiedAt').lean();
-  const statusById = new Map(accounts.map((account) => [String(account._id), account.isActive ? 'active' : account.emailVerifiedAt ? 'inactive' : 'pending'] as const));
+  const accounts = await User.find({ _id: { $in: ids } }).select('isActive invitationStatus +passwordHash').lean();
+  const statusById = new Map(accounts.map((account) => [String(account._id), account.isActive ? 'active'
+    : account.invitationStatus === 'pending' || (!account.passwordHash && !account.invitationStatus) ? 'pending' : 'inactive'] as const));
   return records.map((item) => statusById.get(String(item.userId)) ?? 'not_linked');
 }
 
@@ -58,8 +59,9 @@ export async function getEmployee(employeeId: string, actor: AuthContext, archiv
   const employee = await Employee.findById(employeeId).select('+profilePhotoKey').lean() as EmployeeSource | null;
   if (!employee || (employee.isDeleted && (!archived || !canManageEmployees(actor)))) return null;
   const isSelf = await assertCanViewEmployee(actor, employee);
-  const account = employee.userId ? await User.findById(employee.userId).select('isActive emailVerifiedAt').lean() : null;
-  const status = !account ? 'not_linked' : account.isActive ? 'active' : account.emailVerifiedAt ? 'inactive' : 'pending';
+  const account = employee.userId ? await User.findById(employee.userId).select('isActive invitationStatus +passwordHash').lean() : null;
+  const status = !account ? 'not_linked' : account.isActive ? 'active'
+    : account.invitationStatus === 'pending' || (!account.passwordHash && !account.invitationStatus) ? 'pending' : 'inactive';
   return { employee: presentEmployee(employee, actor, status), isSelf };
 }
 
@@ -67,8 +69,9 @@ export async function getMyEmployee(actor: AuthContext) {
   const employee = await Employee.findOne({ userId: actor.userId, isDeleted: false })
     .select('+profilePhotoKey').lean() as EmployeeSource | null;
   if (!employee) return null;
-  const account = await User.findById(actor.userId).select('isActive emailVerifiedAt').lean();
-  const status = !account ? 'not_linked' : account.isActive ? 'active' : account.emailVerifiedAt ? 'inactive' : 'pending';
+  const account = await User.findById(actor.userId).select('isActive invitationStatus +passwordHash').lean();
+  const status = !account ? 'not_linked' : account.isActive ? 'active'
+    : account.invitationStatus === 'pending' || (!account.passwordHash && !account.invitationStatus) ? 'pending' : 'inactive';
   return presentEmployee(employee, actor, status);
 }
 

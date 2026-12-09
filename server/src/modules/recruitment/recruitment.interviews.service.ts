@@ -17,8 +17,8 @@ export async function scheduleInterview(actor: AuthContext, applicationId: strin
     throw new AppError(404, 'APPLICATION_NOT_FOUND', 'An active application is required to schedule an interview.');
   }
   if (input.interviewerId) {
-    const interviewer = await User.findOne({ _id: input.interviewerId, isActive: true, emailVerifiedAt: { $ne: null } }).select('_id');
-    if (!interviewer) throw new AppError(400, 'INTERVIEWER_UNAVAILABLE', 'Choose an active, verified workspace user.');
+    const interviewer = await User.findOne({ _id: input.interviewerId, isActive: true }).select('_id');
+    if (!interviewer) throw new AppError(400, 'INTERVIEWER_UNAVAILABLE', 'Choose an active workspace user.');
   }
   const interview = await Interview.create({ ...input, applicationId: application._id, createdBy: actor.userId, updatedBy: actor.userId });
   application.status = 'interview'; application.updatedBy = new Types.ObjectId(actor.userId);

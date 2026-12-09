@@ -10,7 +10,7 @@ export async function setAccountStatus(
   actor: ActivityPerson, targetId: string, isActive: boolean,
 ) {
   if (!Types.ObjectId.isValid(targetId)) throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
-  const user = await User.findById(targetId);
+  const user = await User.findById(targetId).select('+passwordHash');
   if (!user) throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
   assertCanManageAccount(actor.role, user.role);
   if (isActive) {
@@ -23,8 +23,8 @@ export async function setAccountStatus(
   if (actor.id === targetId && !isActive) {
     throw new AppError(400, 'SELF_DEACTIVATION', 'You cannot deactivate your own account.');
   }
-  if (isActive && !user.emailVerifiedAt) {
-    throw new AppError(400, 'EMAIL_UNVERIFIED', 'This account must verify its email first.');
+  if (isActive && !user.passwordHash) {
+    throw new AppError(400, 'INVITATION_PENDING', 'This account must accept its invitation before activation.');
   }
   if (!isActive && user.role === 'super_admin') {
     const activeAdmins = await User.countDocuments({ role: 'super_admin', isActive: true });
@@ -45,16 +45,25 @@ export async function setAccountStatus(
 
 export async function listAccounts(actorRole: UserRole) {
   const filter = actorRole === 'hr_manager' ? { role: { $ne: 'super_admin' } } : {};
-  const users = await User.find(filter).select('+passwordHash +invitationTokenHash')
-    .sort({ createdAt: -1 }).limit(100).lean();
-  return users.map((user) => ({
+  const users = await User.find(filter).select('+passwordHash +invitationTokenHash +invitationExpiresAt')
+    .sort({ createdAt: -1 }).lean();
+  const now = new Date();
+  return users.map((user) => {
+    const legacyStatus = user.isActive || user.passwordHash ? 'accepted'
+      : user.invitationTokenHash ? 'pending' : 'expired';
+    let invitationStatus = user.invitationStatus ?? legacyStatus;
+    if (invitationStatus === 'pending' && (!user.invitationTokenHash || !user.invitationExpiresAt || user.invitationExpiresAt <= now)) {
+      invitationStatus = 'expired';
+    }
+    return {
     id: String(user._id),
     fullName: user.fullName,
     email: user.email,
     role: user.role,
     isActive: user.isActive,
-    emailVerifiedAt: user.emailVerifiedAt ?? null,
-    invited: !user.passwordHash && Boolean(user.invitationTokenHash),
+    invitationStatus,
+    invitationExpiresAt: user.invitationExpiresAt?.toISOString() ?? null,
     createdAt: user.createdAt,
-  }));
+    };
+  });
 }

@@ -8,7 +8,7 @@ import { dispatchNotifications } from './notification.service.js';
 export async function publishAnnouncement(actor: AuthContext, input: { title: string; body: string; audience: string[] }) {
   if (!['super_admin', 'hr_manager'].includes(actor.role)) throw new AppError(403, 'FORBIDDEN', 'Only HR Managers and Super Admins can publish announcements.');
   const announcement = await Announcement.create({ ...input, createdBy: new Types.ObjectId(actor.userId), publishedAt: new Date() });
-  const recipients = await User.find({ role: { $in: input.audience }, _id: { $ne: actor.userId }, isActive: true, emailVerifiedAt: { $ne: null } })
+  const recipients = await User.find({ role: { $in: input.audience }, _id: { $ne: actor.userId }, isActive: true })
     .select('_id').limit(5000).lean();
   try {
     await dispatchNotifications({ recipientIds: recipients.map((user) => String(user._id)), createdBy: actor.userId,

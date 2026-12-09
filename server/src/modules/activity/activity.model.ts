@@ -2,7 +2,8 @@ import mongoose, { model, Schema } from 'mongoose';
 import { userRoles } from '../auth/user.model.js';
 
 export const activityTypes = [
-  'signed_in', 'invited', 'invitation_accepted', 'email_verified', 'account_activated', 'account_deactivated',
+  'signed_in', 'invited', 'invitation_accepted', 'invitation_revoked', 'password_reset_link_created', 'password_reset',
+  'account_activated', 'account_deactivated',
   'employee_created', 'employee_updated', 'employee_archived', 'employee_status_changed',
 ] as const;
 

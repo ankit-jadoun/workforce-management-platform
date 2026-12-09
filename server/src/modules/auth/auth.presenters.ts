@@ -8,6 +8,5 @@ export function toPublicUser(user: InstanceType<typeof User>): PublicUser {
     email: user.email,
     role: user.role,
     isActive: user.isActive,
-    emailVerifiedAt: user.emailVerifiedAt ?? null,
   };
 }

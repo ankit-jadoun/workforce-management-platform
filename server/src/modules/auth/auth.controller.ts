@@ -1,11 +1,11 @@
 import type { Request, RequestHandler } from 'express';
 import { REFRESH_COOKIE, ACCESS_COOKIE, clearAuthCookies, setAuthCookies } from './auth.cookies.js';
 import type { AuthenticatedRequest } from './auth.types.js';
-import { loginSchema, passwordChangeCodeRequestSchema, changePasswordSchema, statusSchema } from './auth.schemas.js';
+import { loginSchema, changePasswordSchema, statusSchema } from './auth.schemas.js';
 import { toPublicUser } from './auth.presenters.js';
 import { User } from './user.model.js';
 import { login, listSessions, revokeRefreshToken, revokeSession, rotateRefreshSession } from './session.service.js';
-import { changePassword, requestPasswordChangeCode } from './password.service.js';
+import { changePassword } from './password.service.js';
 import { listAccounts, setAccountStatus } from './account.service.js';
 import { AppError } from '../../utils/app-error.js';
 import { getRouteParam } from '../../utils/route-param.js';
@@ -54,15 +54,9 @@ export const revokeSessionController: RequestHandler = async (request, response)
   response.json({ success: true, data: { message: 'Session revoked.' } });
 };
 
-export const passwordChangeCodeController: RequestHandler = async (request, response) => {
-  const input = passwordChangeCodeRequestSchema.parse(request.body);
-  await requestPasswordChangeCode(auth(request).userId, input.currentPassword);
-  response.json({ success: true, data: { message: 'Verification code sent to your registered email.' } });
-};
-
 export const changePasswordController: RequestHandler = async (request, response) => {
   const input = changePasswordSchema.parse(request.body);
-  await changePassword(auth(request).userId, input.currentPassword, input.password, input.code);
+  await changePassword(auth(request).userId, input.currentPassword, input.newPassword);
   clearAuthCookies(response);
   response.json({ success: true, data: { message: 'Password changed. Sign in again.' } });
 };

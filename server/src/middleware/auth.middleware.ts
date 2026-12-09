@@ -12,8 +12,8 @@ export const authenticate: RequestHandler = async (request, _response, next) => 
 
   try {
     const payload = verifyAccessToken(token);
-    const user = await User.findById(payload.sub).select('fullName role isActive emailVerifiedAt authVersion');
-    if (!user || !user.isActive || !user.emailVerifiedAt) {
+    const user = await User.findById(payload.sub).select('fullName role isActive authVersion');
+    if (!user || !user.isActive) {
       throw new AppError(401, 'AUTH_REQUIRED', 'Your account is not active.');
     }
     if (payload.authVersion !== user.authVersion) {

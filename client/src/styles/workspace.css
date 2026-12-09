@@ -16,14 +16,30 @@
 .workspace-panel { padding: clamp(18px, 3vw, 28px); }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
 .panel-heading h2 { margin: 7px 0 0; font-size: 20px; letter-spacing: -.045em; font-weight: 570; }
-.access-form { display: grid; grid-template-columns: 1fr 1.2fr 1fr auto; align-items: end; gap: 12px; margin-bottom: 18px; }
+.access-form { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr auto; align-items: end; gap: 12px; margin-bottom: 18px; }
 .access-form .auth-submit { min-height: 45px; white-space: nowrap; }
+.access-form-note { grid-column: 1 / -1; margin: -3px 0 0; color: var(--ink-faint); font-size: 10px; line-height: 1.5; }
 .account-list, .session-list { border-top: 1px solid var(--line); }
 .account-row, .session-row { display: flex; align-items: center; gap: 12px; min-height: 67px; border-bottom: 1px solid var(--line); }
 .account-avatar { width: 34px; height: 34px; border-radius: 50%; color: #4b755e; background: var(--mint); font-size: 12px; font-weight: 700; }
 .account-info, .session-row > div { display: grid; flex: 1; gap: 4px; min-width: 0; }
 .account-info strong, .session-row strong { overflow: hidden; color: var(--ink); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .account-info span, .session-row span { overflow: hidden; color: var(--ink-faint); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.account-invitation-state { display: grid; justify-items: start; gap: 4px; min-width: 100px; }
+.account-invitation-state small { color: var(--ink-faint); font-size: 9px; }
+.invitation-status { display: inline-flex; min-height: 23px; align-items: center; padding: 0 9px; border-radius: 999px; font-size: 10px; font-weight: 620; }
+.status-pending { color: #8b6418; background: #fff6df; }
+.status-accepted { color: #267250; background: #e9f8ef; }
+.status-expired, .status-revoked { color: #8f5651; background: #fff0ed; }
+.account-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; }
+.account-actions .row-action { min-height: 32px; padding: 0 9px; font-size: 10px; }
+.access-link-panel { display: grid; gap: 12px; margin: 0 0 19px; padding: 15px; border: 1px solid #dedcff; border-radius: 14px; background: #faf9ff; }
+.access-link-heading { display: flex; align-items: center; gap: 10px; }
+.access-link-heading > div { display: grid; gap: 4px; }
+.access-link-heading strong { color: var(--ink); font-size: 12px; }
+.access-link-heading span:not(.identity-icon) { color: var(--ink-faint); font-size: 10px; }
+.access-link-panel input { font-size: 11px; }
+.access-link-panel .row-action { justify-self: start; }
 .row-action:disabled { opacity: .45; cursor: not-allowed; }
 .list-empty { padding: 16px 0; color: var(--ink-faint); font-size: 12px; }
 .security-panel .auth-form { max-width: 460px; }
@@ -34,9 +50,12 @@
 @media (max-width: 760px) {
   .access-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .access-form .auth-submit { grid-column: 1 / -1; }
+  .access-form-note { grid-column: 1 / -1; }
   .account-row { flex-wrap: wrap; padding: 12px 0; }
   .account-info { width: calc(100% - 58px); flex: 1 1 calc(100% - 58px); }
   .account-row .role-pill { margin-left: 46px; }
+  .account-invitation-state { margin-left: 46px; }
+  .account-actions { width: 100%; justify-content: flex-start; margin-left: 46px; }
   .workspace-user > span { display: none; }
 }
 @media (max-width: 390px) {
@@ -45,5 +64,6 @@
   .signout-button { padding: 0 8px; }
   .access-form { grid-template-columns: 1fr; }
   .access-form .auth-submit { grid-column: auto; }
+  .access-form-note { grid-column: auto; }
   .role-pill { font-size: 9px; }
 }

@@ -10,15 +10,17 @@ import { SalaryComponentEditor } from './salary-component-editor';
 function effectiveDefault(employee: PayrollEmployee) {
   const today = new Date();
   const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  if (!employee.structure || localToday > employee.structure.effectiveFrom) return localToday;
+  const startDate = employee.joiningDate > localToday ? employee.joiningDate : localToday;
+  if (!employee.structure || localToday > employee.structure.effectiveFrom) return startDate;
   const next = new Date(`${employee.structure.effectiveFrom}T00:00:00.000Z`);
   next.setUTCDate(next.getUTCDate() + 1);
-  return next.toISOString().slice(0, 10);
+  const nextDate = next.toISOString().slice(0, 10);
+  return nextDate > employee.joiningDate ? nextDate : employee.joiningDate;
 }
 
 export function SalaryStructureForm({ employee, onSaved }: { employee: PayrollEmployee; onSaved: () => void }) {
   const [effectiveFrom, setEffectiveFrom] = useState(effectiveDefault(employee));
-  const [basicSalary, setBasicSalary] = useState(String(employee.structure?.basicSalary ?? employee.legacySalary ?? ''));
+  const [basicSalary, setBasicSalary] = useState(String(employee.structure?.basicSalary ?? ''));
   const [currency, setCurrency] = useState(employee.structure?.currency ?? employee.legacyCurrency ?? 'INR');
   const [components, setComponents] = useState<SalaryComponent[]>(employee.structure?.components ?? []);
   const [error, setError] = useState('');
@@ -41,7 +43,7 @@ export function SalaryStructureForm({ employee, onSaved }: { employee: PayrollEm
       <label>Currency<input type="text" minLength={3} maxLength={3} required value={currency} onChange={(event) => setCurrency(event.target.value.toUpperCase())} /></label>
       <label>Effective from<input type="date" min={employee.structure?.effectiveFrom ? undefined : employee.joiningDate} required value={effectiveFrom} onChange={(event) => setEffectiveFrom(event.target.value)} /></label>
     </div>
-    {employee.legacySalary !== null && !employee.structure && <p className="payroll-legacy-note">Existing profile salary {employee.legacyCurrency} {employee.legacySalary.toLocaleString('en-IN')} is shown as a reference; confirm the basic salary before saving.</p>}
+    {employee.legacySalary !== null && !employee.structure && <p className="payroll-legacy-note">Annual profile salary: {formatMoney(employee.legacySalary, employee.legacyCurrency)} per year. Enter the monthly basic salary and components here before generating payroll.</p>}
     {employee.structure?.history.length ? <div className="payroll-revision-history"><span className="payroll-kicker">RECENT SALARY REVISIONS</span>
       {[...employee.structure.history].reverse().slice(0, 3).map((revision) => <p key={`${revision.effectiveFrom}-${revision.changedAt}`}>
         <strong>{revision.effectiveFrom}</strong><span>{formatMoney(revision.basicSalary, revision.currency)}</span>

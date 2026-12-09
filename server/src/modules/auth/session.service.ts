@@ -29,7 +29,7 @@ export async function login(email: string, password: string, request: Request) {
   const user = await User.findOne({ email }).select('+passwordHash');
   const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? await timingHash);
 
-  if (!user || !passwordMatches || !user.isActive || !user.emailVerifiedAt) {
+  if (!user || !passwordMatches || !user.isActive) {
     throw new AppError(401, 'SIGN_IN_FAILED', 'Unable to sign in. Check your details and account status.');
   }
 
@@ -48,7 +48,7 @@ export async function rotateRefreshSession(token: string, request: Request) {
     expiresAt: { $gt: new Date() },
   });
   const user = await User.findById(claims.sub);
-  if (!session || !user?.isActive || !user.emailVerifiedAt) {
+  if (!session || !user?.isActive) {
     throw new AppError(401, 'SESSION_EXPIRED', 'Your session has expired. Sign in again.');
   }
 
@@ -56,7 +56,7 @@ export async function rotateRefreshSession(token: string, request: Request) {
   const rotated = await RefreshSession.findOneAndUpdate(
     { _id: session._id, tokenHash: previousHash, revokedAt: null },
     { $set: { tokenHash: hashToken(next.tokenId), expiresAt: sessionLifetime(), lastUsedAt: new Date(), ...device(request) } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!rotated) throw new AppError(401, 'SESSION_REPLAYED', 'Your session has expired. Sign in again.');
 

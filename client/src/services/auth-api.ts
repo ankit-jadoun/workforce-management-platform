@@ -10,12 +10,11 @@ export type AuthUser = {
   email: string;
   role: AuthRole;
   isActive: boolean;
-  emailVerifiedAt: string | null;
 };
 
 type ApiResponse<T> = {
   success: boolean;
-  data: T;
+  data?: T;
   error?: { code?: string; message?: string };
 };
 type RequestOptions = { method: string; body?: unknown };
@@ -47,7 +46,25 @@ async function send<T>(
         : { "Content-Type": "application/json" },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
-  const payload = (await response.json()) as ApiResponse<T>;
+  const body = await response.text();
+  let payload: ApiResponse<T> | undefined;
+  try {
+    payload = body ? JSON.parse(body) as ApiResponse<T> : undefined;
+  } catch {
+    payload = undefined;
+  }
+
+  if (!payload || typeof payload !== 'object') {
+    if (response.ok) {
+      throw new AuthApiError('The server returned an unreadable response. Please try again.', 'INVALID_RESPONSE');
+    }
+    payload = {
+      success: false,
+      error: response.status === 429
+        ? { code: 'RATE_LIMITED', message: 'Too many requests. Please wait up to 15 minutes before trying again.' }
+        : { code: `HTTP_${response.status}`, message: 'The request failed. Please try again.' },
+    };
+  }
   return { response, payload };
 }
 
@@ -61,7 +78,8 @@ export async function authRequest<T>(
     try {
       await refreshSession();
       result = await send<T>(path, options);
-    } catch {
+    } catch (error) {
+      if (error instanceof AuthApiError && error.code === 'RATE_LIMITED') throw error;
       // Preserve the original endpoint error when its refresh cookie is no longer valid.
     }
   }
@@ -72,7 +90,7 @@ export async function authRequest<T>(
       payload.error?.code,
     );
   }
-  return payload.data;
+  return payload.data as T;
 }
 
 let refreshRequest: Promise<{ user: AuthUser }> | null = null;

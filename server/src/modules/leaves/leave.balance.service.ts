@@ -9,7 +9,7 @@ type PaidLeaveType = typeof paidLeaveTypes[number];
 export function ensureLeaveBalance(employeeId: Types.ObjectId, year: number, userId: string) {
   return LeaveBalance.findOneAndUpdate({ employeeId, year }, {
     $setOnInsert: { employeeId, year, updatedBy: new Types.ObjectId(userId) },
-  }, { upsert: true, new: true, setDefaultsOnInsert: true }).catch(async (error: { code?: number }) => {
+  }, { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }).catch(async (error: { code?: number }) => {
     if (error.code !== 11000) throw error;
     const existing = await LeaveBalance.findOne({ employeeId, year });
     if (!existing) throw error;
@@ -30,7 +30,7 @@ export async function reserveLeaveDays(employeeId: Types.ObjectId, year: number,
   const used = `usedDays.${type}`;
   const result = await LeaveBalance.findOneAndUpdate({ employeeId, year, $expr: {
     $gte: [{ $subtract: [`$${entitlement}`, `$${used}`] }, days],
-  } }, { $inc: { [path]: days }, $set: { updatedBy: new Types.ObjectId(userId) } }, { new: true });
+  } }, { $inc: { [path]: days }, $set: { updatedBy: new Types.ObjectId(userId) } }, { returnDocument: 'after' });
   if (!result) throw new AppError(409, 'LEAVE_BALANCE_LOW', 'There are not enough remaining days for this leave type.');
 }
 

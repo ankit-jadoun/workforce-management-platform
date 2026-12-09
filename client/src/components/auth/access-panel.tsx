@@ -1,25 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { authRequest, AuthApiError } from '@/services/auth-api';
-import type { AuthRole, AuthUser } from '@/services/auth-api';
+import { useCallback, useEffect, useState } from 'react';
+import { authRequest, type AuthRole, type AuthUser } from '@/services/auth-api';
 import { AuthAlert } from './auth-alert';
-import { AuthField } from './auth-field';
-
-type Account = AuthUser & { invited: boolean; createdAt: string };
-const roleLabels: Record<AuthRole, string> = {
-  super_admin: 'Super Admin', hr_manager: 'HR Manager',
-  team_manager: 'Team Manager', employee: 'Employee',
-};
+import { AccessAccountRow } from './access-account-row';
+import { AccessInviteForm } from './access-invite-form';
+import { AccessLinkPanel, type ShareLink } from './access-link-panel';
+import type { Account, InvitationInput } from './access-types';
 
 export function AccessPanel({ actor }: { actor: AuthUser }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState('');
+  const [link, setLink] = useState<ShareLink | null>(null);
+  const [copied, setCopied] = useState(false);
   const roleOptions: AuthRole[] = actor.role === 'super_admin'
-    ? ['super_admin', 'hr_manager', 'team_manager', 'employee']
-    : ['team_manager', 'employee'];
+    ? ['super_admin', 'hr_manager', 'team_manager', 'employee'] : ['team_manager', 'employee'];
 
   const loadAccounts = useCallback(async () => {
     try {
@@ -40,75 +37,79 @@ export function AccessPanel({ actor }: { actor: AuthUser }) {
     return () => { current = false; };
   }, []);
 
-  async function invite(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError(''); setMessage('');
-    const form = event.currentTarget;
-    const values = new FormData(form);
+  function showLink(url: string, expiresAt: string, recipientEmail?: string) {
+    setLink({ url, expiresAt });
+    setCopied(false);
+    setError('');
+    setMessage(`A verification link for ${recipientEmail ?? 'this account'} is ready. The user must enter that same email and create a password.`);
+  }
+
+  async function createInvitation(input: InvitationInput): Promise<boolean> {
+    setBusyAction('create'); setError(''); setMessage('');
     try {
-      await authRequest('/auth/invitations', {
-        method: 'POST', body: {
-          fullName: values.get('fullName'), email: values.get('email'), role: values.get('role'),
-        },
+      const result = await authRequest<{ invitationLink: string; invitationExpiresAt: string }>('/auth/invitations', {
+        method: 'POST', body: input,
       });
-      form.reset();
-      setMessage('Invitation sent. In local development, the link appears in the server terminal.');
+      showLink(result.invitationLink, result.invitationExpiresAt, input.email);
       await loadAccounts();
+      return true;
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not send this invitation.');
-    } finally { setBusy(false); }
+      setError(reason instanceof Error ? reason.message : 'Could not generate this invitation.');
+      return false;
+    } finally { setBusyAction(''); }
+  }
+
+  async function generateInvitation(account: Account) {
+    setBusyAction(account.id); setError(''); setMessage('');
+    try {
+      const result = await authRequest<{ invitationLink: string; invitationExpiresAt: string }>(`/auth/invitations/${account.id}/link`, { method: 'POST' });
+      showLink(result.invitationLink, result.invitationExpiresAt, account.email);
+      await loadAccounts();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not generate this invitation.'); }
+    finally { setBusyAction(''); }
+  }
+
+  async function revoke(account: Account) {
+    setBusyAction(account.id); setError(''); setMessage('');
+    try {
+      await authRequest(`/auth/invitations/${account.id}`, { method: 'DELETE' });
+      setMessage('Invitation revoked. Its link can no longer be used.');
+      await loadAccounts();
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not revoke this invitation.'); }
+    finally { setBusyAction(''); }
   }
 
   async function changeStatus(account: Account) {
-    setError('');
+    setBusyAction(account.id); setError(''); setMessage('');
     try {
-      await authRequest(`/auth/users/${account.id}/status`, {
-        method: 'PATCH', body: { isActive: !account.isActive },
-      });
+      await authRequest(`/auth/users/${account.id}/status`, { method: 'PATCH', body: { isActive: !account.isActive } });
       await loadAccounts();
-    } catch (reason) {
-      setError(reason instanceof AuthApiError ? reason.message : 'Could not update this account.');
-    }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not update this account.'); }
+    finally { setBusyAction(''); }
   }
 
-  async function resend(account: Account) {
-    setError('');
+  async function copyLink() {
+    if (!link) return;
     try {
-      await authRequest(`/auth/invitations/${account.id}/resend`, { method: 'POST' });
-      setMessage('Invitation sent again.');
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Could not resend this invitation.');
+      await navigator.clipboard.writeText(link.url);
+      setCopied(true); setMessage('Link copied. You can share it through WhatsApp, SMS, or another channel.'); setError('');
+    } catch {
+      setCopied(false); setError('Clipboard access is unavailable. Select the link above and copy it manually.');
     }
   }
 
-  return (
-    <section className="workspace-panel" aria-labelledby="access-title">
-      <div className="panel-heading"><div><span className="panel-kicker">ADMIN ACCESS</span><h2 id="access-title">People and invitations</h2></div></div>
-      <form className="access-form" onSubmit={invite}>
-        <AuthField label="Full name" name="fullName" minLength={2} maxLength={80} />
-        <AuthField label="Work email" name="email" type="email" />
-        <label className="auth-field" htmlFor="invite-role"><span>Workspace role</span>
-          <select id="invite-role" name="role" defaultValue="employee">
-            {roleOptions.map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}
-          </select>
-        </label>
-        <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send invitation'}</button>
-      </form>
-      {error && <AuthAlert kind="error">{error}</AuthAlert>}
-      {message && <AuthAlert kind="success">{message}</AuthAlert>}
-      <div className="account-list">
-        {accounts.map((account) => (
-          <article className="account-row" key={account.id}>
-            <div className="account-avatar">{account.fullName.charAt(0).toUpperCase()}</div>
-            <div className="account-info"><strong>{account.fullName}</strong><span>{account.email}</span></div>
-            <span className="role-pill">{roleLabels[account.role]}</span>
-            {account.invited ? <button className="row-action" onClick={() => void resend(account)}>Resend invite</button> : (
-              <button className="row-action" disabled={!account.emailVerifiedAt || account.id === actor.id}
-                onClick={() => void changeStatus(account)}>{account.isActive ? 'Deactivate' : 'Activate'}</button>
-            )}
-          </article>
-        ))}
-        {!accounts.length && <p className="list-empty">No accounts yet.</p>}
-      </div>
-    </section>
-  );
+  return <section className="workspace-panel" aria-labelledby="access-title">
+    <div className="panel-heading"><div><span className="panel-kicker">ADMIN ACCESS</span><h2 id="access-title">People and invitations</h2></div></div>
+    <AccessInviteForm roles={roleOptions} busy={busyAction === 'create'} onGenerate={createInvitation} />
+    {error && <AuthAlert kind="error">{error}</AuthAlert>}
+    {message && <AuthAlert kind="success">{message}</AuthAlert>}
+    {link && <AccessLinkPanel link={link} copied={copied} onCopy={() => void copyLink()} />}
+    <div className="account-list">
+      {accounts.map((account) => <AccessAccountRow key={account.id} account={account} actorId={actor.id}
+        busy={busyAction === account.id} onGenerate={(item) => void generateInvitation(item)}
+        onRevoke={(item) => void revoke(item)}
+        onToggle={(item) => void changeStatus(item)} />)}
+      {!accounts.length && <p className="list-empty">No accounts yet.</p>}
+    </div>
+  </section>;
 }

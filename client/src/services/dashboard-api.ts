@@ -2,7 +2,7 @@ import { authRequest, type AuthRole } from './auth-api';
 
 export type DashboardData = {
   user: { fullName: string; role: AuthRole; email: string; createdAt: string };
-  stats: { total: number; active: number; verified: number; invited: number };
+  stats: { total: number; active: number; accepted: number; invited: number };
   teamAssigned: number | null;
   roles: Array<{ role: AuthRole; count: number }>;
   sessions: number;

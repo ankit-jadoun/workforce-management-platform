@@ -16,15 +16,11 @@ export const inviteSchema = z.object({
   fullName: z.string().trim().min(2).max(80),
   email,
   role: z.enum(userRoles),
+  departmentId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
 });
-export const acceptInvitationSchema = z.object({ token: z.string().min(40).max(200), password });
-export const tokenSchema = z.object({ token: z.string().min(40).max(200) });
-export const emailSchema = z.object({ email });
-export const resetPasswordSchema = z.object({ token: z.string().min(40).max(200), password });
-export const passwordChangeCodeRequestSchema = z.object({ currentPassword: passwordInput });
+export const acceptInvitationSchema = z.object({ token: z.string().min(40).max(200), email, password });
 export const changePasswordSchema = z.object({
   currentPassword: passwordInput,
-  password,
-  code: z.string().regex(/^\d{6}$/),
+  newPassword: password,
 });
 export const statusSchema = z.object({ isActive: z.boolean() });

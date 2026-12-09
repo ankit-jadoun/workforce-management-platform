@@ -20,14 +20,21 @@ function userScope(role: UserRole) {
 
 async function organizationStats(role: UserRole) {
   const scope = userScope(role);
-  const invitedScope = { ...scope, passwordHash: { $exists: false }, invitationTokenHash: { $exists: true } };
-  const [total, active, verified, invited] = await Promise.all([
+  const now = new Date();
+  const invitedScope = { ...scope, invitationTokenHash: { $exists: true }, invitationExpiresAt: { $gt: now }, $or: [
+    { invitationStatus: 'pending' }, { invitationStatus: { $exists: false } },
+  ] };
+  const acceptedScope = { ...scope, $or: [
+    { invitationStatus: 'accepted' },
+    { invitationStatus: { $exists: false }, passwordHash: { $exists: true } },
+  ] };
+  const [total, active, accepted, invited] = await Promise.all([
     User.countDocuments(scope),
     User.countDocuments({ ...scope, isActive: true }),
-    User.countDocuments({ ...scope, emailVerifiedAt: { $ne: null } }),
+    User.countDocuments(acceptedScope),
     User.countDocuments(invitedScope),
   ]);
-  return { total, active, verified, invited };
+  return { total, active, accepted, invited };
 }
 
 async function roleBreakdown(role: UserRole) {
@@ -73,7 +80,7 @@ async function assignedTeamSize(actor: AuthContext) {
 }
 
 export async function getDashboard(actor: AuthContext) {
-  const currentUser = await User.findById(actor.userId).select('fullName email role isActive emailVerifiedAt createdAt');
+  const currentUser = await User.findById(actor.userId).select('fullName email role isActive invitationStatus createdAt');
   if (!currentUser) throw new AppError(401, 'AUTH_REQUIRED', 'Sign in to continue.');
 
   const globalView = actor.role === 'super_admin' || actor.role === 'hr_manager';
@@ -90,7 +97,7 @@ export async function getDashboard(actor: AuthContext) {
     stats: globalView ? stats : {
       total: actor.role === 'team_manager' ? 0 : 1,
       active: currentUser.isActive ? 1 : 0,
-      verified: currentUser.emailVerifiedAt ? 1 : 0,
+      accepted: currentUser.invitationStatus === 'accepted' ? 1 : 0,
       invited: 0,
     },
     teamAssigned,

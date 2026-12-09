@@ -24,7 +24,7 @@ async function managerReference(value: string | undefined, currentId?: string) {
 }
 
 async function matchingAccount(email: string) {
-  const account = await User.findOne({ email }).select('role isActive emailVerifiedAt').lean();
+  const account = await User.findOne({ email }).select('role isActive +invitationDepartmentId').lean();
   if (account && ['super_admin', 'hr_manager'].includes(account.role)) {
     throw new AppError(409, 'ADMIN_EMAIL', 'This email is already used by an administrator account.');
   }
@@ -47,11 +47,11 @@ function crossesAccountActivationBoundary(previous: string, next: string) {
 
 async function synchronizeAccount(actor: AuthContext, employee: InstanceType<typeof Employee>) {
   if (!employee.userId) return;
-  const account = await User.findById(employee.userId).select('role isActive emailVerifiedAt');
+  const account = await User.findById(employee.userId).select('role isActive +passwordHash');
   if (!account) return;
   const shouldBeActive = !['inactive', 'terminated'].includes(employee.employmentStatus);
-  if (shouldBeActive && !account.isActive && !account.emailVerifiedAt) {
-    throw new AppError(400, 'EMAIL_UNVERIFIED', 'The linked account must verify its email before activation.');
+  if (shouldBeActive && !account.isActive && !account.passwordHash) {
+    throw new AppError(400, 'INVITATION_PENDING', 'The linked account must accept its invitation before activation.');
   }
   if (account.isActive !== shouldBeActive) {
     await setAccountStatus(activityActor(actor), String(account._id), shouldBeActive);
@@ -60,24 +60,31 @@ async function synchronizeAccount(actor: AuthContext, employee: InstanceType<typ
 
 async function validateEmploymentActivation(employee: InstanceType<typeof Employee>) {
   if (!employee.userId || ['inactive', 'terminated'].includes(employee.employmentStatus)) return;
-  const account = await User.findById(employee.userId).select('emailVerifiedAt').lean();
-  if (account && !account.emailVerifiedAt) {
-    throw new AppError(400, 'EMAIL_UNVERIFIED', 'The linked account must verify its email before activation.');
+  const account = await User.findById(employee.userId).select('+passwordHash').lean();
+  if (account && !account.passwordHash) {
+    throw new AppError(400, 'INVITATION_PENDING', 'The linked account must accept its invitation before activation.');
   }
 }
 
 export async function createEmployee(actor: AuthContext, input: EmployeeInput) {
   assertCanManageEmployees(actor);
   const account = await matchingAccount(input.email);
+  const invitedDepartment = account?.invitationDepartmentId
+    ? await Department.findOne({ _id: account.invitationDepartmentId, isActive: true, isDeleted: false }).lean()
+    : null;
   const managerId = await managerReference(typeof input.reportingManagerId === 'string' ? input.reportingManagerId : undefined);
   const employee = await Employee.create({
     ...input,
+    ...(invitedDepartment ? { departmentId: invitedDepartment._id, department: invitedDepartment.name } : {}),
     employeeId: await nextEmployeeId(),
     userId: account?._id,
     reportingManagerId: managerId,
     createdBy: actor.userId,
     updatedBy: actor.userId,
   });
+  if (invitedDepartment && account) {
+    await User.updateOne({ _id: account._id }, { $unset: { invitationDepartmentId: 1 } });
+  }
   const linkedUserId = account?._id ? String(account._id) : undefined;
   await recordActivity('employee_created', activityActor(actor), activitySubject(linkedUserId ? new Types.ObjectId(linkedUserId) : undefined, employee.fullName));
   return (await getEmployee(String(employee._id), actor))?.employee;
@@ -172,8 +179,19 @@ export async function restoreEmployee(actor: AuthContext, employeeId: string) {
 
 export async function linkEmployeeAccount(userId: string, email: string, role: string): Promise<void> {
   if (!['employee', 'team_manager'].includes(role)) return;
-  await Employee.updateOne(
-    { email, userId: { $exists: false }, isDeleted: false },
-    { $set: { userId, updatedBy: userId } },
-  );
+  const employee = await Employee.findOne({ email, userId: { $exists: false }, isDeleted: false });
+  if (!employee) return;
+
+  const account = await User.findById(userId).select('+invitationDepartmentId').lean();
+  const department = account?.invitationDepartmentId
+    ? await Department.findOne({ _id: account.invitationDepartmentId, isActive: true, isDeleted: false }).select('_id name').lean()
+    : null;
+  if (department && (!employee.departmentId || String(employee.departmentId) === String(department._id))) {
+    employee.departmentId = department._id;
+    employee.department = department.name;
+  }
+  employee.userId = new Types.ObjectId(userId);
+  employee.updatedBy = new Types.ObjectId(userId);
+  await employee.save();
+  if (department) await User.updateOne({ _id: userId }, { $unset: { invitationDepartmentId: 1 } });
 }

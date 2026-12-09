@@ -1,7 +1,6 @@
 import mongoose, { model, Schema } from 'mongoose';
 
 export const notificationKinds = ['leave', 'announcement', 'system'] as const;
-export const notificationEmailStates = ['pending', 'sent', 'unavailable', 'failed'] as const;
 
 const notificationSchema = new Schema({
   recipientId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
@@ -12,7 +11,6 @@ const notificationSchema = new Schema({
   body: { type: String, required: true, trim: true, maxlength: 500 },
   link: { type: String, required: true, default: '/dashboard' },
   readAt: { type: Date, default: null },
-  emailState: { type: String, enum: notificationEmailStates, default: 'pending' },
 }, { timestamps: true });
 
 notificationSchema.index({ recipientId: 1, createdAt: -1 });

@@ -36,7 +36,7 @@ export async function cancelLeaveRequest(actor: AuthContext, id: string) {
   const employee = await currentLeaveEmployee(actor);
   const result = await LeaveRequest.findOneAndUpdate({ _id: id, employeeId: employee._id, status: 'pending' }, {
     $set: { status: 'cancelled' },
-  }, { new: true });
+  }, { returnDocument: 'after' });
   if (result) return { id: String(result._id), status: result.status };
   const request = await findRequest(id);
   if (String(request.employeeId) !== String(employee._id)) throw new AppError(404, 'LEAVE_REQUEST_NOT_FOUND', 'Leave request not found.');
@@ -59,7 +59,7 @@ export async function reviewLeaveRequest(actor: AuthContext, id: string, decisio
   try {
     updated = await LeaveRequest.findOneAndUpdate({ _id: request._id, status: 'pending' }, {
       $set: { status: decision, reviewNote, reviewedBy: new Types.ObjectId(actor.userId), reviewedAt: new Date() },
-    }, { new: true });
+    }, { returnDocument: 'after' });
   } catch (error) {
     if (reserved) await releaseLeaveDays(request.employeeId, year, type, request.calendarDays, actor.userId);
     throw error;

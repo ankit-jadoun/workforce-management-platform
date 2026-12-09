@@ -12,6 +12,9 @@ import { AnimatedCard } from "@/components/motion/animated-card";
 import { AnimatedSection } from "@/components/motion/animated-section";
 import { BackendStatus } from "@/components/shared/backend-status";
 import { SmoothButton } from "@/components/ui/smooth-button";
+import { DemoAccessSection } from "@/components/landing/demo-access-section";
+import { DemoReviews } from "@/components/landing/demo-reviews";
+import { WorkflowSection } from "@/components/landing/workflow-section";
 
 const metrics = [
   { icon: UsersRound, label: "PEOPLE", value: "128", detail: "Across 8 teams" },
@@ -83,6 +86,11 @@ export default function Home() {
           </span>
           <span>Workforce</span>
         </Link>
+        <nav className="workforce-nav-links" aria-label="Main navigation">
+          <Link href="#platform">Platform</Link>
+          <Link href="#demo-access">Demo access</Link>
+          <Link href="#stories">Stories</Link>
+        </nav>
         <BackendStatus />
         <Link className="sign-in-link" href="/login">
           Sign in <ArrowUpRight size={14} />
@@ -107,8 +115,8 @@ export default function Home() {
             <SmoothButton href="/login">
               Sign in to your workspace <ArrowUpRight size={16} />
             </SmoothButton>
-            <Link className="workforce-secondary-link" href="#platform">
-              Explore the platform
+            <Link className="workforce-secondary-link" href="#demo-access">
+              Explore demo roles
             </Link>
           </div>
           <div className="workforce-trust-line">
@@ -181,6 +189,24 @@ export default function Home() {
               <p>{detail}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <WorkflowSection />
+      <DemoAccessSection />
+      <DemoReviews />
+
+      <section className="workforce-final-cta" aria-labelledby="final-cta-title">
+        <span className="workforce-eyebrow">A CLEARER WAY TO WORK</span>
+        <h2 id="final-cta-title">Bring your people and daily work into sync.</h2>
+        <p>Choose a role, explore the real workflows, and see how Workforce fits together.</p>
+        <div className="workforce-final-actions">
+          <Link className="demo-primary-cta" href="#demo-access">
+            Choose a demo role <ArrowUpRight size={15} />
+          </Link>
+          <Link className="demo-secondary-cta" href="/login">
+            Sign in to a workspace
+          </Link>
         </div>
       </section>
 

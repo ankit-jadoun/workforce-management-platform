@@ -57,7 +57,7 @@ export function EmployeeProfileScreen({ employeeId }: { employeeId: string }) {
           <span><MapPin size={14} /> {employee.workLocation || 'Location not set'}</span><span><UsersRound size={14} /> {employee.accountStatus.replace('_', ' ')}</span></div>
         {canManage && <EmployeePhotoControl employeeId={employee.id} onSaved={() => setRefresh((value) => value + 1)} />}
       </section>
-      {canManage && employee.accountStatus === 'not_linked' && <EmployeeInviteAction fullName={employee.fullName} email={employee.email}
+      {canManage && employee.accountStatus === 'not_linked' && <EmployeeInviteAction fullName={employee.fullName} email={employee.email} departmentId={employee.departmentId}
         onSent={() => setRefresh((value) => value + 1)} />}
       <div className="employee-detail-grid">
         <section className="employee-detail-panel"><div className="employee-detail-heading"><div><span className="panel-kicker">PERSONAL</span><h2>Personal information</h2></div></div>

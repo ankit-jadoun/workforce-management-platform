@@ -19,7 +19,7 @@ export async function listNotifications(actor: AuthContext) {
 
 export async function markNotificationRead(actor: AuthContext, id: string) {
   if (!Types.ObjectId.isValid(id)) throw new AppError(404, 'NOTIFICATION_NOT_FOUND', 'Notification not found.');
-  const record = await Notification.findOneAndUpdate({ _id: id, recipientId: actor.userId }, { $set: { readAt: new Date() } }, { new: true });
+  const record = await Notification.findOneAndUpdate({ _id: id, recipientId: actor.userId }, { $set: { readAt: new Date() } }, { returnDocument: 'after' });
   if (!record) throw new AppError(404, 'NOTIFICATION_NOT_FOUND', 'Notification not found.');
   return { id: String(record._id), readAt: record.readAt?.toISOString() ?? null };
 }

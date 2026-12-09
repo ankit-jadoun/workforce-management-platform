@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Activity, CalendarDays, CheckCircle2, MailCheck, UserRound, UsersRound } from 'lucide-react';
+import { Activity, CalendarDays, CheckCircle2, KeyRound, UserRound, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { AuthAlert } from '@/components/auth/auth-alert';
 import { useAuth } from '@/components/auth/auth-provider';
@@ -35,12 +35,11 @@ function DashboardBody({ data }: { data: DashboardData }) {
         {adminView ? <>
           <StatCard label="People in workspace" value={data.stats.total} note="Across all workspace roles" icon={UsersRound} tone="indigo" />
           <StatCard label="Active accounts" value={data.stats.active} note="Ready to access the workspace" icon={CheckCircle2} tone="mint" />
-          <StatCard label="Email verified" value={data.stats.verified} note="Verified team accounts" icon={MailCheck} tone="coral" />
+          <StatCard label="Invitations accepted" value={data.stats.accepted} note="Accounts set up from their invite" icon={KeyRound} tone="coral" />
           <StatCard label="Pending invitations" value={data.stats.invited} note="Waiting to be accepted" icon={Activity} tone="blue" />
         </> : <>
           {data.user.role === 'team_manager' && <StatCard label="Direct reports" value={data.teamAssigned ?? 0} note="People currently on your team" icon={UsersRound} tone="indigo" />}
           <StatCard label="Account status" value="Active" note="Your access is up to date" icon={CheckCircle2} tone="mint" />
-          <StatCard label="Email status" value="Verified" note={data.user.email} icon={MailCheck} tone="coral" />
           <StatCard label="Active sessions" value={data.sessions} note="Devices signed in to your account" icon={UserRound} tone="blue" />
           {data.user.role !== 'team_manager' && <StatCard label="Workspace member since" value={memberSince(data.user.createdAt)} note="Your account start date" icon={CalendarDays} tone="indigo" />}
         </>}

@@ -19,9 +19,10 @@ export function attachRealtime(server: HttpServer) {
       const token = accessToken(socket.request.headers.cookie);
       if (!token) throw new Error('AUTH_REQUIRED');
       const payload = verifyAccessToken(token);
-      const user = await User.findById(payload.sub).select('fullName role isActive emailVerifiedAt authVersion');
-      if (!user || !user.isActive || !user.emailVerifiedAt || payload.authVersion !== user.authVersion) throw new Error('AUTH_REQUIRED');
+      const user = await User.findById(payload.sub).select('fullName role isActive authVersion');
+      if (!user || !user.isActive || payload.authVersion !== user.authVersion) throw new Error('AUTH_REQUIRED');
       socket.data.userId = String(user._id);
+      socket.data.authVersion = user.authVersion;
       socket.data.expiresAt = payload.exp;
       socket.join(`user:${user._id}`);
       next();
@@ -32,8 +33,8 @@ export function attachRealtime(server: HttpServer) {
     const expiryTimer = setTimeout(() => socket.disconnect(true), expireIn);
     const sessionTimer = setInterval(async () => {
       try {
-        const user = await User.findById(socket.data.userId).select('isActive emailVerifiedAt authVersion').lean();
-        if (!user || !user.isActive || !user.emailVerifiedAt) return socket.disconnect(true);
+        const user = await User.findById(socket.data.userId).select('isActive authVersion').lean();
+        if (!user || !user.isActive || user.authVersion !== socket.data.authVersion) return socket.disconnect(true);
         const payload = verifyAccessToken(accessToken(socket.request.headers.cookie));
         if (payload.authVersion !== user.authVersion) socket.disconnect(true);
       } catch { socket.disconnect(true); }

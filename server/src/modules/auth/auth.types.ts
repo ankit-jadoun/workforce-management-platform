@@ -11,5 +11,4 @@ export type PublicUser = {
   email: string;
   role: UserRole;
   isActive: boolean;
-  emailVerifiedAt: Date | null;
 };

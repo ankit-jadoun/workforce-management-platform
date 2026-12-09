@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthAlert } from './auth-alert';
 import { AuthField } from './auth-field';
@@ -36,10 +35,10 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     <AuthPageFrame eyebrow="WELCOME BACK" title="Sign in to your workspace" description="Use your work email and password to continue.">
       <form className="auth-form" onSubmit={submit}>
         <AuthField label="Work email" name="email" type="email" autoComplete="username" />
-        <AuthField label="Password" name="password" type="password" autoComplete="current-password" />
+        <AuthField label="Password" name="password" type="password" autoComplete="current-password" revealable />
         {error && <AuthAlert kind="error">{error}</AuthAlert>}
         <button className="auth-submit" type="submit" disabled={submitting || !ready}>{submitting ? 'Signing in…' : ready ? 'Sign in' : 'Checking session…'}</button>
-        <div className="auth-links"><Link href="/forgot-password">Forgot password?</Link><span>Invited by your team? Set up your account from the invite email.</span></div>
+        <div className="auth-links"><span>Use the invitation link shared by your team.</span></div>
       </form>
     </AuthPageFrame>
   );

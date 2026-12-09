@@ -71,6 +71,12 @@ The platform has four main roles. What each user can see and do depends on their
 
 Sensitive information and actions are restricted by backend role and record-level permissions. Hiding a screen in the interface is not the only access control.
 
+## Invitations and Account Security
+
+Super Admins can invite all workspace roles. HR Managers can invite Team Managers and Employees. Invitations are shared as manual links, expire after 24 hours, and can be revoked or regenerated from the workspace access panel. The server stores only a hash of each invitation token; accepting a link activates the account and consumes that token.
+
+Email remains an account identifier, but the application does not send email. Forgot-password recovery and administrator reset links are disabled. Regular users can change a password only from an authenticated session using their current password. Public demo account passwords are locked so shared credentials stay usable.
+
 ## Tech Stack
 
 - **Frontend:** Next.js, React, TypeScript, Tailwind CSS
@@ -78,7 +84,7 @@ Sensitive information and actions are restricted by backend role and record-leve
 - **Database:** MongoDB
 - **Authentication:** JWT with HTTP-only cookies
 - **File Storage:** Cloudinary
-- **Email:** SMTP (Resend can be used as the SMTP provider)
+- **Access links:** Single-use, expiring invitation links
 - **Real-time Updates:** Socket.IO
 
 ## Project Structure
@@ -98,7 +104,6 @@ The frontend and backend are separate applications. Install dependencies and run
 - Node.js 20.9 or later
 - npm
 - A MongoDB database (MongoDB Atlas is suitable)
-- SMTP credentials for sending invitations and account emails
 - Cloudinary credentials for production file and profile-photo storage
 
 ## 1. Get the Project Ready
@@ -140,9 +145,8 @@ Set the following values in `server/.env`:
 
 - `MONGODB_URI` — MongoDB connection string.
 - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` — two different, randomly generated secrets of at least 32 characters each.
-- SMTP settings — configure the host, port, security, username, password, and sender address so invitations and verification emails can be delivered.
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` — configure Cloudinary for file and profile-photo storage.
-- `CLIENT_ORIGIN` — set this to the exact frontend URL when running or deploying the application.
+- `CLIENT_ORIGIN` — set this to the exact frontend URL; generated invitation links use this origin.
 - `ATTENDANCE_TIMEZONE` — set the IANA time zone used for attendance calculations, for example `Asia/Kolkata`.
 
 Check `server/.env.example` for the exact variable names and any additional application settings.
@@ -230,12 +234,12 @@ Before making the application public:
 3. Set the frontend API URL to the deployed API URL.
 4. Set `CLIENT_ORIGIN` on the backend to the exact deployed frontend origin.
 5. Use HTTPS for both frontend and API.
-6. Configure production MongoDB, SMTP, and Cloudinary credentials.
+6. Configure production MongoDB, the frontend `CLIENT_ORIGIN`, and Cloudinary credentials.
 7. Keep secrets in the hosting provider's environment settings, not in source files.
 8. Create or verify the initial Super Admin account.
-9. Test login, invitations, email verification, file uploads/downloads, and role permissions on the deployed site.
+9. Test login, invitation links, file uploads/downloads, and role permissions on the deployed site.
 
-Production requires SMTP for email delivery and Cloudinary for durable file storage. Do not rely on local file storage for production uploads.
+Invitations are shared manually; no email provider is configured. Forgot-password recovery is disabled. Production requires Cloudinary for durable file storage. Do not rely on local file storage for production uploads.
 
 ## Useful Checks
 

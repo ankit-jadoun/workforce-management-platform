@@ -17,7 +17,7 @@ export function SalaryStructurePanel({ employees, loading, onSaved }: {
     {loading ? <div className="dashboard-loading" role="status">Loading salary structures…</div> : <div className="payroll-structure-layout">
       <div className="payroll-employee-list">{employees.map((employee) => <button className={`payroll-employee-option${selectedId === employee.employeeId ? ' active' : ''}`} type="button" key={employee.employeeId} onClick={() => setSelectedId(employee.employeeId)}>
         <span className="payroll-avatar"><BadgeDollarSign size={15} /></span><span><strong>{employee.employeeName}</strong><small>{employee.employeeCode} · {employee.department || 'No department'}</small></span>
-        <span className={`payroll-structure-state${employee.structure ? ' configured' : ''}`}>{employee.structure ? formatMoney(employee.structure.basicSalary, employee.structure.currency) : 'Not set'}</span><ChevronRight size={14} />
+        <span className={`payroll-structure-state${employee.structure ? ' configured' : ''}`}>{employee.structure ? formatMoney(employee.structure.basicSalary, employee.structure.currency) : employee.legacySalary !== null ? `${formatMoney(employee.legacySalary, employee.legacyCurrency)} / year` : 'Not set'}</span><ChevronRight size={14} />
       </button>)}
         {!employees.length && <p className="payroll-empty-small">No active employee profiles are available.</p>}
       </div>

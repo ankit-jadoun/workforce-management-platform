@@ -9,7 +9,7 @@ export async function getRecruitmentOverview() {
   const [jobs, applications, interviewers] = await Promise.all([
     JobOpening.find().sort({ createdAt: -1 }).limit(500).lean(),
     Application.find().sort({ updatedAt: -1 }).limit(1000).lean(),
-    User.find({ isActive: true, emailVerifiedAt: { $ne: null } }).select('_id fullName role').sort({ fullName: 1 }).limit(500).lean(),
+    User.find({ isActive: true }).select('_id fullName role').sort({ fullName: 1 }).limit(500).lean(),
   ]);
   const [candidates, interviews] = await Promise.all([
     Candidate.find({ _id: { $in: applications.map((item) => item.candidateId) } }).select('fullName email phone').lean(),

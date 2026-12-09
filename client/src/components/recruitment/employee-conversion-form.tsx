@@ -93,7 +93,7 @@ export function EmployeeConversionForm({ application, onCancel, onCreated }: {
         </select></label>
         <label><span>Employment type</span><select name="employmentType" defaultValue={defaultType}>{employmentTypes.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
         <label><span>Joining date</span><input name="joiningDate" type="date" required /></label>
-        <label><span>Salary</span><input name="salaryAmount" type="number" min="0" step="0.01" placeholder="Enter salary" required /></label>
+        <label><span>Annual salary</span><input name="salaryAmount" type="number" min="0.01" step="0.01" placeholder="Enter annual salary" required /></label>
         <label><span>Currency</span><select name="salaryCurrency" defaultValue="INR"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
         <label><span>Reporting manager</span><select name="reportingManagerId" defaultValue=""><option value="">No manager assigned</option>
           {managers.map((item) => <option value={item.id} key={item.id}>{item.fullName} · {item.employeeId}</option>)}
